@@ -21,6 +21,22 @@ For behavioral CI without the licensed font files, set
 
 That's it! 🎉
 
+## Exporting a public web release
+
+Run the existing Expo export with a release ID and its matching base path.
+
+```sh
+release_id=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-12345-1
+GAME_RELEASE_ID="$release_id" GAME_BASE_PATH="/releases/$release_id/" pnpm run export:web
+```
+
+The ID uses the full Git SHA, GitHub Actions run ID, and run attempt. This
+selects the public system-font profile and disables the end-to-end auto-solve
+feature. Serve `dist-web` under the matching prefix and launch its
+`/releases/<release-id>/index.html` object. The installed app and its offline
+cache belong to that release. Publishing a new release keeps existing
+installations pinned to their original launch URL.
+
 ## Testing
 
 Ordinary Puzzles is being tested with [Jest](https://jestjs.io/docs/en/tutorial-react).  

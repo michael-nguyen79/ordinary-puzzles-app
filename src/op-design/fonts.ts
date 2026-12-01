@@ -1,8 +1,8 @@
 import { Platform } from "react-native";
-import { useAvertaFont } from "op-config";
+import { useAvertaFont } from "./fontProfile";
 
 // Font used across the entire app (menu, title, messages, buttons).
-// In production it uses the bundled "Averta" font.
+// The public web release uses the platform system font.
 const primaryFont = {
   regular: {
     fontFamily: useAvertaFont ? "Averta-Regular" : undefined,
@@ -14,9 +14,10 @@ const primaryFont = {
   },
   bold: {
     fontFamily: useAvertaFont ? "Averta-Bold" : undefined,
+    // Averta Bold already has the same weight in Safari and Chrome at 500.
     fontWeight: Platform.select({
       native: "600",
-      default: "500", // On the web this alligns the Safari and Chrome rendering
+      default: useAvertaFont ? "500" : "600",
     }),
   },
 };

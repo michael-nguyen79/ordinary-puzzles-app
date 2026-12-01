@@ -22,9 +22,6 @@ const e2eAutoSolve = process.env.EXPO_PUBLIC_E2E_AUTO_SOLVE === "1";
 export const e2eAutoSolveDisableStorageKey =
   "__ordinaryPuzzlesE2EDisableAutoSolve";
 
-// Use the Averta font?
-const _useAvertaFont = true;
-
 // To be safe, let's make sure we don't user development settings in production
 const isDevelopment = __DEV__ && !simulateProduction;
 export const enableMobxLogging = isDevelopment && _enableMobxLogging;
@@ -32,4 +29,3 @@ export const skipSplashScreen = isDevelopment && _skipSplashScreen;
 export const simulateFirstLoad = isDevelopment && _simulateFirstLoad;
 export const autoSolve = (isDevelopment && _autoSolve) || e2eAutoSolve;
 export const autoSolveDelay = e2eAutoSolve ? 500 : 2_000;
-export const useAvertaFont = _useAvertaFont;

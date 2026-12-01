@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "id": "ordinary-puzzles",
+  "outputDir": "dist-web",
+  "entrypoint": "index.html",
+  "saveSchemaVersion": 1
+}

@@ -4,6 +4,8 @@
 // so the previous plain object worked, but it read like a React Native CLI file
 // and hid what the project actually changes. Start from getDefaultConfig and
 // state the difference.
+const path = require("node:path");
+const { getWebExportConfig } = require("./scripts/web-export-config.cjs");
 const { getDefaultConfig } = require("expo/metro-config");
 
 const config = getDefaultConfig(__dirname);
@@ -26,5 +28,20 @@ config.transformer.getTransformOptions = async () => ({
     inlineRequires: false,
   },
 });
+
+// Select the public module before Metro resolves the licensed font assets.
+const publicFontProfile = getWebExportConfig().fontProfile === "public";
+const fontProfile = path.join(__dirname, "src/op-design/fontProfile");
+config.resolver.resolveRequest = (context, moduleName, platform) => {
+  if (platform === "web" && publicFontProfile) {
+    const profileImport =
+      moduleName === "op-design/fontProfile" ||
+      (moduleName.startsWith(".") &&
+        path.resolve(path.dirname(context.originModulePath), moduleName) ===
+          fontProfile);
+    if (profileImport) moduleName = `${fontProfile}.public.ts`;
+  }
+  return context.resolveRequest(context, moduleName, platform);
+};
 
 module.exports = config;

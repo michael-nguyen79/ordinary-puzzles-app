@@ -10,9 +10,12 @@ export const registerServiceWorker = () => {
 
   const register = () => {
     const serviceWorkerUrl = new URL("service-worker.js", window.location.href);
-    void navigator.serviceWorker.register(serviceWorkerUrl).catch((error) => {
-      console.warn("Failed to register service worker", error);
-    });
+    const scope = new URL("./", serviceWorkerUrl).href;
+    void navigator.serviceWorker
+      .register(serviceWorkerUrl, { scope })
+      .catch((error) => {
+        console.warn("Failed to register service worker", error);
+      });
   };
 
   if (document.readyState === "complete") {

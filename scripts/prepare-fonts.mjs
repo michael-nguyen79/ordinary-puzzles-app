@@ -1,6 +1,15 @@
 import { access, copyFile, mkdir } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { getWebExportConfig } from "./web-export-config.cjs";
+
+if (
+  process.argv.includes("--web") &&
+  getWebExportConfig().fontProfile === "public"
+) {
+  console.log("Using system fonts for the public web release.");
+  process.exit(0);
+}
 
 const projectRoot = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
