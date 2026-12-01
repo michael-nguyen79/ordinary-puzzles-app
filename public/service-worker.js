@@ -1,7 +1,10 @@
-const CACHE_PREFIX = "ordinary-puzzles-app-";
+const SCOPE_URL = new URL(self.registration.scope);
+const APP_SHELL_URL = new URL("index.html", SCOPE_URL);
+const IS_RELEASE = SCOPE_URL.pathname.startsWith("/releases/");
+// Use a new prefix so older workers cannot delete caches for scoped releases.
+const CACHE_PREFIX = `ordinary-puzzles-scope-${encodeURIComponent(SCOPE_URL.pathname)}:`;
 const CACHE_VERSION = /* __CACHE_VERSION__ */ "development";
 const CACHE_NAME = `${CACHE_PREFIX}${CACHE_VERSION}`;
-const LEGACY_CACHE_NAMES = new Set(["ordinary-puzzles-v1"]);
 const PRECACHE_URLS = /* __PRECACHE_MANIFEST__ */ [];
 
 self.addEventListener("install", (event) => {
@@ -17,11 +20,7 @@ self.addEventListener("activate", (event) => {
       .then((keys) =>
         Promise.all(
           keys
-            .filter(
-              (key) =>
-                (key.startsWith(CACHE_PREFIX) && key !== CACHE_NAME) ||
-                LEGACY_CACHE_NAMES.has(key),
-            )
+            .filter((key) => key.startsWith(CACHE_PREFIX) && key !== CACHE_NAME)
             .map((key) => caches.delete(key)),
         ),
       )
@@ -33,11 +32,16 @@ self.addEventListener("fetch", (event) => {
   const request = event.request;
   const url = new URL(request.url);
 
-  if (request.method !== "GET" || url.origin !== self.location.origin) {
+  if (
+    request.method !== "GET" ||
+    url.origin !== SCOPE_URL.origin ||
+    !url.pathname.startsWith(SCOPE_URL.pathname)
+  ) {
     return;
   }
 
   if (request.mode === "navigate") {
+    if (IS_RELEASE && url.pathname !== APP_SHELL_URL.pathname) return;
     event.respondWith(cachedAppShell());
     return;
   }
@@ -47,9 +51,7 @@ self.addEventListener("fetch", (event) => {
 
 async function cachedAppShell() {
   const cache = await caches.open(CACHE_NAME);
-  const response =
-    (await cache.match(new URL("./index.html", self.registration.scope))) ||
-    (await cache.match(self.registration.scope));
+  const response = await cache.match(APP_SHELL_URL);
   return response || Response.error();
 }
 

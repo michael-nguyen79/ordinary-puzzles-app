@@ -6,6 +6,7 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 import { configure } from "mobx";
 import { clearStorage, initializeAudio } from "op-utils";
 import { simulateFirstLoad } from "op-config";
+import { fontAssets } from "op-design/fontProfile";
 import { enableImmersiveMode } from "op-native/immersiveMode";
 import { registerServiceWorker } from "op-web/registerServiceWorker";
 import { Main } from "./Main";
@@ -27,12 +28,7 @@ export const App: FC = function () {
   const { initializeStore } = useCoreStores();
   const didInitializeRef = useRef(false);
   const [appReady, setAppReady] = useState(false);
-  const [fontsLoaded, fontError] = useFonts({
-    "Averta-Bold": require("../../assets/fonts/Averta-Bold.otf"),
-    "Averta-Regular": require("../../assets/fonts/Averta-Regular.otf"),
-    "Averta-Semibold": require("../../assets/fonts/Averta-Semibold.otf"),
-    "Inter-SemiBold": require("../../assets/fonts/Inter-SemiBold.otf"),
-  });
+  const [fontsLoaded, fontError] = useFonts(fontAssets);
 
   const initializeApp = async () => {
     if (didInitializeRef.current || !fontsLoaded) return;
