@@ -210,6 +210,29 @@ test("a release export resolves its assets and install manifest below the releas
   assert.equal(new URL(manifest.scope, manifestUrl).pathname, prefix);
 });
 
+for (const publicPath of ["", "/play"]) {
+  test(`a legacy ${publicPath || "root"} export keeps its installed app identity`, async (t) => {
+    const { outputDir, result } = await exportFixture(t, undefined, {
+      ...process.env,
+      GAME_RELEASE_ID: "",
+      GAME_BASE_PATH: "",
+      WEB_PUBLIC_PATH: publicPath,
+    });
+    assert.equal(result.status, 0, result.stderr);
+    const html = await readFile(path.join(outputDir, "index.html"), "utf8");
+    assert.ok(html.includes(`href="${publicPath}/manifest.json"`));
+    const manifest = JSON.parse(
+      await readFile(path.join(outputDir, "manifest.json"), "utf8"),
+    );
+    const manifestUrl = new URL(`${publicPath}/manifest.json`, origin);
+    const startUrl = new URL(manifest.start_url, manifestUrl);
+    const id = manifest.id ? new URL(manifest.id, origin) : startUrl;
+    assert.equal(startUrl.pathname, `${publicPath}/`);
+    assert.equal(id.pathname, `${publicPath}/`);
+    assert.equal(manifest.scope, undefined);
+  });
+}
+
 test("a public release carries the source notice and omits the desktop launcher and tracker", async (t) => {
   const { outputDir, result } = await exportFixture(t, releaseA);
   assert.equal(result.status, 0, result.stderr);

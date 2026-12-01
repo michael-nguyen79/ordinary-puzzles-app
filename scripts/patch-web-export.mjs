@@ -44,6 +44,12 @@ async function listFiles(directory) {
 const indexPath = path.join(outputDir, "index.html");
 let indexHtml = await readFile(indexPath, "utf8");
 if (releaseId) {
+  const manifestPath = path.join(outputDir, "manifest.json");
+  const manifest = JSON.parse(await readFile(manifestPath, "utf8"));
+  manifest.start_url = "./index.html";
+  manifest.scope = "./";
+  await writeFile(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`);
+
   indexHtml = indexHtml.replace(
     /<script\b[^>]*src="https:\/\/stats\.ordinarypuzzles\.com\/js\/index\.js"[^>]*><\/script>/,
     "",
